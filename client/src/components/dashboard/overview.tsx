@@ -33,8 +33,8 @@ export function OverviewDashboard() {
   const { lastMessage } = useWebSocket();
 
   useEffect(() => {
-    if (initialStats) {
-      setSystemStats(initialStats);
+    if (initialStats && typeof initialStats === 'object') {
+      setSystemStats(initialStats as SystemStats);
     }
   }, [initialStats]);
 
@@ -48,7 +48,7 @@ export function OverviewDashboard() {
           const newActivities = lastMessage.data.map((log: any) => ({
             id: log.id,
             type: 'reasoning',
-            message: `${log.agentName}: ${log.content.substring(0, 80)}...`,
+            message: `${log.agentName}: ${typeof log.content === 'string' ? log.content.substring(0, 80) : JSON.stringify(log.content).substring(0, 80)}...`,
             timestamp: new Date(log.timestamp),
             agent: log.agentName
           }));
@@ -59,11 +59,11 @@ export function OverviewDashboard() {
   }, [lastMessage]);
 
   useEffect(() => {
-    if (reasoningLogs && reasoningLogs.length > 0) {
+    if (reasoningLogs && Array.isArray(reasoningLogs) && reasoningLogs.length > 0) {
       const activities = reasoningLogs.slice(0, 5).map((log: any) => ({
         id: log.id,
         type: 'reasoning',
-        message: `${log.agentName}: ${log.content.substring(0, 80)}...`,
+        message: `${log.agentName}: ${typeof log.content === 'string' ? log.content.substring(0, 80) : JSON.stringify(log.content).substring(0, 80)}...`,
         timestamp: new Date(log.timestamp),
         agent: log.agentName
       }));
@@ -193,8 +193,8 @@ export function OverviewDashboard() {
           <CardContent>
             <div className="space-y-4">
               {recentActivities.length > 0 ? (
-                recentActivities.map((activity) => (
-                  <div key={activity.id} className="flex items-start space-x-3">
+                recentActivities.map((activity, index) => (
+                  <div key={`activity-${activity.id}-${index}`} className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm truncate">{activity.message}</p>
