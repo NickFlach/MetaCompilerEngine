@@ -221,7 +221,7 @@ Make a final decision on whether to implement, modify, or reject this proposal.`
     await storage.createPromptVersion({
       version: newVersion,
       content: newContent,
-      description: `Auto-generated improvement: ${integratorResponse.content.substring(0, 100)}...`,
+      description: `Auto-generated improvement: ${typeof integratorResponse.content === 'string' ? integratorResponse.content.substring(0, 100) : JSON.stringify(integratorResponse.content).substring(0, 100)}...`,
       status: "experimental",
       successRate: 0,
       usageCount: 0,
